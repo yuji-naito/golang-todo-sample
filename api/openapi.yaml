@@ -7,10 +7,11 @@ info:
 paths:
   /health:
     get:
+      operationId: healthCheck
       summary: ヘルスチェック
       responses:
         '200':
-          description: システム問題なし
+          description: 正常稼働
           content:
             application/json:
               schema:
@@ -23,14 +24,11 @@ paths:
                     enum:
                       - ok
         '500':
-          description: Internal error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/InternalError'
 
   /todos:
     get:
+      operationId: getTodos
       summary: TODOの一覧を取得
       responses:
         '200':
@@ -43,12 +41,9 @@ paths:
                 items:
                   $ref: '#/components/schemas/Todo'
         '500':
-          description: Internal error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/InternalError'
     post:
+      operationId: createTodo
       summary: TODOを作成
       requestBody:
         required: true
@@ -63,6 +58,8 @@ paths:
                 title:
                   description: TODOのタイトル
                   type: string
+                  minLength: 1
+                  maxLength: 100
       responses:
         '201':
           description: 作成成功
@@ -71,17 +68,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Todo'
         '400':
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/BadRequest'
         '500':
-          description: Internal error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/InternalError'
   /todos/{id}:
     parameters:
       - schema:
@@ -91,6 +80,7 @@ paths:
         required: true
         description: TODO ID
     get:
+      operationId: getTodo
       summary: 指定したTODOを取得
       responses:
         '200':
@@ -100,18 +90,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Todo'
         '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/InternalError'
     patch:
+      operationId: updateTodo
       summary: 指定したTODOを更新
       description: |-
         IDで指定したTODOを更新する。
@@ -128,6 +111,8 @@ paths:
                 title:
                   type: string
                   description: タイトル
+                  minLength: 1
+                  maxLength: 100
                 completed:
                   type: boolean
                   description: 完了フラグ
@@ -144,40 +129,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Todo'
         '400':
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/InternalError'
     delete:
+      operationId: deleteTodo
       summary: 指定したTODOを削除
       responses:
         '204':
           description: 削除成功
         '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
+          $ref: '#/components/responses/InternalError'
 
 components:
   schemas:
@@ -189,8 +155,8 @@ components:
         - id
         - title
         - completed
-        - createdAt
-        - updatedAt
+        - created_at
+        - updated_at
       properties:
         id:
           description: TODO ID
@@ -198,18 +164,21 @@ components:
         title:
           description: TODOのタイトル
           type: string
+          minLength: 1
+          maxLength: 100
         completed:
           description: 完了フラグ
           type: boolean
-        createdAt:
+          default: false
+        created_at:
           description: 作成日時
           type: string
           format: date-time
-        updatedAt:
+        updated_at:
           description: 更新日時
           type: string
           format: date-time
-    ErrorResponse:
+    Error:
       title: エラーレスポンス
       type: object
       required:
@@ -224,6 +193,29 @@ components:
             code:
               description: エラーコード
               type: string
+              enum:
+                - validation_error
+                - not_found
+                - internal_error
             message:
               description: エラーメッセージ
               type: string
+  responses:
+    BadRequest:
+      description: バリデーションエラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 指定したTODOが存在しない
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: サーバー内部エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
