@@ -1,0 +1,221 @@
+openapi: 3.1.2
+info:
+  title: 学習用TODO API
+  version: 1.0.0
+  description: |-
+    TODOの作成、取得、更新、削除を行うAPIです。
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: ヘルスチェック
+      responses:
+        '200':
+          description: 正常稼働
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /todos:
+    get:
+      operationId: getTodos
+      summary: TODOの一覧を取得
+      responses:
+        '200':
+          description: 取得成功
+          content:
+            application/json:
+              schema:
+                type: array
+                description: TODOの配列
+                items:
+                  $ref: '#/components/schemas/Todo'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: createTodo
+      summary: TODOを作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - title
+              properties:
+                title:
+                  description: TODOのタイトル
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+      responses:
+        '201':
+          description: 作成成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /todos/{id}:
+    parameters:
+      - schema:
+          type: string
+        name: id
+        in: path
+        required: true
+        description: TODO ID
+    get:
+      operationId: getTodo
+      summary: 指定したTODOを取得
+      responses:
+        '200':
+          description: 取得成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: updateTodo
+      summary: 指定したTODOを更新
+      description: |-
+        IDで指定したTODOを更新する。
+        title、completedのいずれか1つ以上を指定する。
+        指定された項目のみ更新する。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title:
+                  type: string
+                  description: タイトル
+                  minLength: 1
+                  maxLength: 100
+                completed:
+                  type: boolean
+                  description: 完了フラグ
+              anyOf:
+                - required:
+                    - title
+                - required:
+                    - completed
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: deleteTodo
+      summary: 指定したTODOを削除
+      responses:
+        '204':
+          description: 削除成功
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    Todo:
+      title: TODO
+      description: TODOオブジェクト
+      type: object
+      required:
+        - id
+        - title
+        - completed
+        - created_at
+        - updated_at
+      properties:
+        id:
+          description: TODO ID
+          type: string
+        title:
+          description: TODOのタイトル
+          type: string
+          minLength: 1
+          maxLength: 100
+        completed:
+          description: 完了フラグ
+          type: boolean
+          default: false
+        created_at:
+          description: 作成日時
+          type: string
+          format: date-time
+        updated_at:
+          description: 更新日時
+          type: string
+          format: date-time
+    Error:
+      title: エラーレスポンス
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              description: エラーコード
+              type: string
+              enum:
+                - validation_error
+                - not_found
+                - internal_error
+            message:
+              description: エラーメッセージ
+              type: string
+  responses:
+    BadRequest:
+      description: バリデーションエラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 指定したTODOが存在しない
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: サーバー内部エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
