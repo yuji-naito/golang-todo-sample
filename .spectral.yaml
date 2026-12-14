@@ -1,0 +1,5 @@
+extends: ["spectral:oas"]
+rules:
+  oas3-api-servers: off # servers が不要
+  info-contact: off # contact が不要
+  operation-tags: off # tags が不要
