@@ -2,7 +2,7 @@
 
 .PHONY: lint
 lint: ## Run lint
-	npx -y @stoplight/spectral-cli lint api/**/*.yaml
+	npx -y @stoplight/spectral-cli@6.15.0 lint $$(find api -type f -name '*.yaml')
 
 .PHONY: help
 help:
