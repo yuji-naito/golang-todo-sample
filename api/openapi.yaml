@@ -1,6 +1,6 @@
 openapi: 3.1.2
 info:
-  title: 学習用TODO API
+  titlee: 学習用TODO API
   version: 1.0.0
   description: |-
     TODOの作成、取得、更新、削除を行うAPIです。
